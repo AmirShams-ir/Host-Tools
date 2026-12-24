@@ -2,13 +2,14 @@
 
 # 🚀 Host Tools
 
-![Debian](https://img.shields.io/badge/Debian-12|13-red?logo=debian)
-![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04|24.04-orange?logo=ubuntu)
+![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-blue?logo=powershell)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows)
+![WordPress](https://img.shields.io/badge/WordPress-Migration-21759B?logo=wordpress)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 ![Maintained](https://img.shields.io/badge/Maintained-Yes-success)
 
-> ⚡ Automatic Fresh Server Setup & Hosting Bootstrap Script  
-> Optimized for **Debian & Ubuntu VPS**
+> ⚡ **WordPress Backup, Split & Verification Toolkit**  
+> Prepare large WordPress files and MySQL database dumps for reliable transfer to hosting platforms with upload-size restrictions.
 
 </div>
 
@@ -16,114 +17,349 @@
 
 ## ✨ About This Project
 
-**LinuxServer** is a professional automated setup toolkit for fresh VPS installations.
+**Host Tools** is a collection of interactive PowerShell utilities designed to help with **WordPress migration and backup transfer**.
 
-It prepares your server for production hosting by configuring:
+The toolkit focuses on two important parts of a WordPress website:
 
-- 🔐 Security hardening
-- 🌐 DNS configuration
-- 📦 Repository tuning
-- 💽 Disk optimization
-- 🔒 SSL configuration
-- ⚙️ Network optimization
-- 🏗 Hosting bootstrap environment
+- 📁 **wp-content** — packages themes, plugins, uploads, and other content into independent ZIP archives.
+- 🗄️ **MySQL database** — splits large SQL dumps into smaller statement-aware parts, either uncompressed or as independent ZIP files.
 
-Built for clean, stable and production-ready deployments.
+It also includes verification tools to check the archives, extracted files, hashes, and the reconstructed SQL against their original sources.
+
+> 💡 The scripts are intended for migration workflows where a hosting provider enforces per-file upload limits. They do not replace a complete backup strategy.
 
 ---
 
-# 🖥 Supported Operating Systems
+## 🖥️ Requirements
 
-- ✅ Debian 12  
-- ✅ Debian 13  
-- ✅ Ubuntu 22.04 LTS  
-- ✅ Ubuntu 24.04 LTS  
+- ✅ Windows 10 or Windows 11
+- ✅ Windows PowerShell 5.1 or later
+- ✅ .NET Framework components available with supported Windows PowerShell
+- ✅ A local copy of the WordPress `wp-content` directory
+- ✅ A MySQL/MariaDB SQL dump for database splitting
+
+No third-party PowerShell modules are required by the scripts.
 
 ---
 
-# ⚙️ Step 1 — Initial Server Preparation
+## 📦 Toolkit Overview
 
-Connect to your VPS via SSH and run:
+| Script | Purpose | Input |
+|---|---|---|
+| [`Pack-WPContent.ps1`](./Pack-WPContent.ps1) | Creates independent, size-limited ZIP archives of `wp-content`, preserves directory structure, and generates manifests | Source folder + ZIP output folder |
+| [`Split-WPSQL-RAW.ps1`](./Split-WPSQL-RAW.ps1) | Splits a SQL dump into numbered, uncompressed parts at detected SQL statement boundaries | SQL file + output folder |
+| [`Split-WPSQL-ZIP.ps1`](./Split-WPSQL-ZIP.ps1) | Splits a SQL dump into numbered, independently compressed ZIP archives | SQL file + ZIP output folder |
+| [`Verify-WPContent.ps1`](./Verify-WPContent.ps1) | Extracts and verifies the WordPress content archives against the manifests and original source | ZIP folder + extraction folder + source folder |
+| [`Verify-WPSQL-ZIP.ps1`](./Verify-WPSQL-ZIP.ps1) | Extracts numbered SQL ZIPs and checks that their ordered contents exactly match the original SQL dump | ZIP folder + extraction folder + original SQL file |
 
-```bash
-apt update -y && apt upgrade -y && apt autoremove -y && apt autoclean -y && reboot
+---
+
+## 🚀 Quick Start
+
+1. Download or clone this repository.
+2. Open **Windows PowerShell**.
+3. Change to the folder containing the scripts.
+4. Run the required script. Each utility interactively asks for its input and output paths.
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/AmirShams-ir/Host-Tools.git
+cd Host-Tools
 ```
 
----
+If Windows blocks a downloaded script, review its contents first and unblock it when you trust the source:
 
-# 🔧 Step 2 — Install Required Tools (After Reboot)
-
-```bash
-apt install -y sudo bash curl wget
+```powershell
+Unblock-File .\Pack-WPContent.ps1
 ```
 
----
+Run a script:
 
-# 🚀 Step 3 — Install Hosting Scripts
-
-One Click installer scripts:
-
-```bash
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/allinone.sh)"
+```powershell
+.\Pack-WPContent.ps1
 ```
 
+Repeat the command with the desired script name.
+
+> ⚠️ If your PowerShell execution policy prevents running local scripts, use a suitable policy for your environment. Do not change the machine-wide execution policy unnecessarily.
+
 ---
 
-CloudPanel hosting install scripts:
+# 📁 WordPress Files — wp-content
 
-```bash
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/repository.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/dnsserver.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/disktweak.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/cloudpanel.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/tweak.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/adminer.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/autoheal.sh)"
+## 1. Create ZIP Archives
+
+Run:
+
+```powershell
+.\Pack-WPContent.ps1
 ```
 
----
+The script asks for two paths:
 
-Manually hosting install scripts:
+| Prompt | What to provide |
+|---|---|
+| **Source Path** | The original WordPress `wp-content` directory |
+| **ZIP Path** | A new output directory for ZIP archives and manifests |
 
-```bash
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/repository.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/dnsserver.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/disktweak.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/bootstrap.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/ssl-tls.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/netstrap.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/hosting.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/security.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/optimize.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/watchdog.sh)"
-bash -c "$(curl -Lfo- https://raw.githubusercontent.com/AmirShams-ir/LinuxServer/refs/heads/main/backup.sh)"
+Example:
+
+```text
+Source Path: D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\wp-content
+ZIP Path:    D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\wp-content-zip
 ```
 
+### What it does
+
+- Scans files and directories recursively.
+- Creates independent ZIP archives, targeting a maximum compressed size of **9 MB per archive**.
+- Uses adaptive grouping and checks the actual ZIP size.
+- Creates a separate `wp-content-directories.zip` to preserve directory structure, including empty directories.
+- Generates file, directory, and archive manifests with SHA256 hashes.
+- Records files that could not fit within the configured archive size as skipped; check the manifest before transferring.
+
+The original `wp-content` directory is not modified.
+
+### Typical output
+
+```text
+wp-content-zip/
+├── wp-content-directories.zip
+├── wp-content-part-001.zip
+├── wp-content-part-002.zip
+├── wp-content-part-003.zip
+├── ...
+├── file-manifest.csv
+├── directory-manifest.csv
+├── archive-manifest.csv
+└── summary.json
+```
+
+The exact report filenames and archive count are generated by the script. Use the actual files in your output directory as the source of truth.
+
 ---
 
-# 🧠 Script Overview
+## 2. Verify WordPress Content Archives
 
-| Script | Description |
-|--------|-------------|
-| `dns.sh` | DNS resolver & performance tuning |
-| `repository.sh` | Official repo configuration & cleanup |
-| `disktweak.sh` | Disk & filesystem optimization |
-| `security.sh` | SSH hardening, firewall & protection |
-| `ssl.sh` | SSL & certificate automation |
-| `bootstrap.sh` | Base server environment setup |
-| `netstrap.sh` | Advanced network optimization |
-| `host.sh` | Hosting environment automation |
+After transferring the ZIP files to another computer or storage location, run:
+
+```powershell
+.\Verify-WPContent.ps1
+```
+
+The verifier asks for three paths:
+
+| Prompt | What to provide |
+|---|---|
+| **ZIP Path** | Folder containing the generated `wp-content` ZIP archives and manifests |
+| **UnZip Path** | A new, empty folder where the archives can be extracted |
+| **Source Path** | The original `wp-content` directory |
+
+Example:
+
+```text
+ZIP Path:   D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\wp-content-zip
+UnZip Path: D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\wp-content-verify
+Source Path: D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\wp-content
+```
+
+### What it verifies
+
+- ZIP archive readability.
+- Successful extraction of the archived directory structure and files.
+- File presence, size, and SHA256 values against the generated manifest.
+- Missing and unexpected files/directories.
+- Direct comparison between the original source folder and extracted destination.
+
+Use a separate empty extraction directory for each verification run. Do not point the extraction path at the source directory.
 
 ---
 
-# 🔐 Why Use LinuxServer?
+# 🗄️ MySQL Database — SQL Dump
 
-- 🧼 Clean & structured setup  
-- 🛡 Secure-by-default configuration  
-- ⚡ Performance optimized  
-- 📦 Official repositories only  
-- 🧩 Modular architecture  
-- 🧑‍💻 Easy to maintain  
+## 3. Split SQL into Uncompressed Parts
+
+Run:
+
+```powershell
+.\Split-WPSQL-RAW.ps1
+```
+
+The script asks for:
+
+| Prompt | What to provide |
+|---|---|
+| **Source Path** | Original `.sql` dump |
+| **Split Path** | Output folder for numbered `.sql` parts |
+
+Example:
+
+```text
+Source Path: D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\geneticpezeshki.sql
+Split Path:  D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\sql-raw
+```
+
+### What it does
+
+- Reads the SQL dump and detects statement boundaries.
+- Starts a new part before adding a complete statement that would exceed the configured target.
+- Keeps statements intact rather than splitting them at arbitrary byte positions.
+- Creates numbered files such as `1.sql`, `2.sql`, and `3.sql`.
+- Generates a report with part sizes and SHA256 hashes.
+
+The current target is **8 MB per uncompressed part**. A single SQL statement larger than this target is kept intact and may therefore produce a larger part.
+
+This script is useful when the destination accepts SQL files directly and you want to avoid ZIP extraction/import compatibility issues.
+
+---
+
+## 4. Split SQL into Independent ZIP Archives
+
+Run:
+
+```powershell
+.\Split-WPSQL-ZIP.ps1
+```
+
+The script asks for:
+
+| Prompt | What to provide |
+|---|---|
+| **Source Path** | Original `.sql` dump |
+| **ZIP Path** | Output folder for numbered ZIP archives |
+
+Example:
+
+```text
+Source Path: D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\geneticpezeshki.sql
+ZIP Path:    D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\sql-zip
+```
+
+### What it does
+
+- Splits the dump at detected SQL statement boundaries.
+- Writes each part as a separate SQL file.
+- Compresses each part into its own independent ZIP archive.
+- Checks the actual compressed archive size.
+- Validates that each ZIP contains the expected SQL part.
+- Produces ZIP validation, size, and SHA256 reports.
+
+The current splitter targets **16 MB raw SQL chunks** and validates the resulting ZIP archives against a **9 MB compressed-size target**. Compression ratios vary with the contents of the SQL dump; inspect the script's final validation summary and do not assume every possible dump will fit the target.
+
+Typical output:
+
+```text
+sql-zip/
+├── 1.zip
+├── 2.zip
+├── 3.zip
+├── ...
+├── zip-manifest.csv
+├── zip-validation.csv
+└── summary.json
+```
+
+Each ZIP contains one numbered SQL file, for example `1.zip` contains `1.sql`.
+
+### Importing the ZIP parts
+
+If the destination phpMyAdmin installation supports ZIP-compressed imports:
+
+1. Select the destination database.
+2. Open **Import**.
+3. Choose `1.zip` and import it.
+4. Continue with `2.zip`, `3.zip`, and the remaining parts in numerical order.
+
+Before importing the complete database, test the first archive and confirm that the hosting provider's upload and execution limits allow the import. ZIP support, maximum upload size, execution time, and database limits depend on the destination server and phpMyAdmin configuration.
+
+**Important:** Importing separate parts in separate phpMyAdmin requests may use separate database sessions. Session-level SQL settings from the beginning of a dump (for example, foreign-key checks, SQL mode, or character-set settings) may not carry over to later imports. Review the dump and destination database behavior before relying on multi-request imports. For complex dumps, a single-session command-line or dedicated batch importer may be more appropriate.
+
+---
+
+## 5. Verify SQL ZIP Archives
+
+Run:
+
+```powershell
+.\Verify-WPSQL-ZIP.ps1
+```
+
+The verifier asks for three paths:
+
+| Prompt | What to provide |
+|---|---|
+| **ZIP Path** | Folder containing numbered ZIP archives such as `1.zip`, `2.zip`, and `3.zip` |
+| **UnZip Path** | A new, empty extraction folder |
+| **Source Path** | Original SQL dump file |
+
+Example:
+
+```text
+ZIP Path:   D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\sql-zip
+UnZip Path: D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\sql-verify
+Source Path: D:\Projects\WebSites\Full-Backup-2027\geneticpezeshki\geneticpezeshki.sql
+```
+
+### What it verifies
+
+- The numbered ZIP sequence is present and complete.
+- Each archive is readable and contains exactly the expected numbered SQL file.
+- Each extracted SQL part has the expected uncompressed length.
+- SHA256 hashes are calculated for each extracted part.
+- The extracted parts, concatenated in numerical order, match the original SQL dump **byte-for-byte**.
+- The reconstructed-stream SHA256 is compared with the original file's SHA256.
+
+A successful final result is:
+
+```text
+OVERALL STATUS: PASS
+ALL SQL PARTS WERE EXTRACTED AND MATCH THE ORIGINAL FILE EXACTLY.
+```
+
+The verifier does not execute SQL or validate database semantics. It verifies file integrity and exact reconstruction only.
+
+---
+
+## 🔄 Recommended WordPress Migration Workflow
+
+For a typical migration to a host with restricted upload sizes:
+
+1. Export the WordPress database to a `.sql` file.
+2. Copy the website's `wp-content` directory to your local machine.
+3. Run `Pack-WPContent.ps1` to create the content ZIP archives.
+4. Run `Split-WPSQL-ZIP.ps1` to create independent SQL ZIP archives.
+5. Run `Verify-WPContent.ps1` and `Verify-WPSQL-ZIP.ps1` before transferring the backup.
+6. Upload the content archives and import the SQL parts using the destination host's supported method.
+7. Extract the content archives into the correct WordPress location and check the website configuration.
+
+For database workflows that do not accept ZIP imports, use `Split-WPSQL-RAW.ps1` instead and import its numbered SQL files using a suitable method.
+
+> ✅ Keep the original source files and a separate copy of the generated backup until the destination website has been tested successfully.
+
+---
+
+## ⚠️ Important Notes & Limitations
+
+- These tools create and verify transfer packages; they do not perform a complete one-click WordPress migration.
+- Back up both the database and the full WordPress installation. This toolkit focuses on `wp-content` and SQL database dumps.
+- The SQL splitters use a lightweight SQL statement scanner. Dumps containing stored procedures, triggers, or custom `DELIMITER` sections should be reviewed carefully because delimiter-aware parsing is not guaranteed.
+- The SQL ZIP verifier requires consecutively numbered archives beginning with `1.zip`, with one expected SQL file per archive.
+- A successful file-integrity check does not guarantee that the SQL will import successfully or that the WordPress site will work without configuration updates.
+- Hosting limits vary. Leave a safety margin below the provider's stated upload limit.
+- Never delete the original backup until migration and post-migration checks are complete.
+
+---
+
+# 🔐 Why Use Host Tools?
+
+- 🧩 Interactive path prompts — no need to edit paths inside the scripts.
+- 📦 Independent archives — transfer files separately.
+- 📏 Size-aware packaging — designed for restrictive upload limits.
+- 🔎 SHA256 verification — check data integrity.
+- 🗂️ Directory preservation — keep the WordPress content structure.
+- 🧾 Manifests and reports — review what was packaged, skipped, and verified.
+- 🛡️ Non-destructive workflow — source files are preserved.
 
 ---
 
@@ -143,8 +379,7 @@ If this project helps you, you can support development via crypto donation:
 
 ## ❤️ Made with Love by Amir & ChatGPT
 
-Production-grade VPS setup toolkit  
-Built for stability. Designed for performance.
-Core Architecture & Automation Design by ChatGPT
+Practical tools for safer WordPress backups and migrations  
+Built for reliability. Designed for constrained hosting environments.
 
 </div>
