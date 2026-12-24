@@ -29,10 +29,19 @@ if ([IO.Path]::GetExtension($SourcePath) -ine ".sql") {
 }
 
 $OutputPath = [IO.Path]::GetFullPath($OutputPath)
+
 if (Test-Path -LiteralPath $OutputPath) {
-    if (@(Get-ChildItem -LiteralPath $OutputPath -Force).Count -gt 0) {
-        throw "Output folder already exists and is not empty. Choose a new folder."
+
+    # Reuse an existing output folder only when it is completely empty.
+    $ExistingItems = @(
+        Get-ChildItem -LiteralPath $OutputPath -Force
+    )
+
+    if ($ExistingItems.Count -gt 0) {
+        throw "Output folder already exists and is not empty. Choose an empty folder: $OutputPath"
     }
+
+    Write-Host "Existing output folder is empty. Using it..." -ForegroundColor Green
 }
 else {
     New-Item -ItemType Directory -Path $OutputPath -Force | Out-Null
