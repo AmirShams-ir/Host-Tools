@@ -66,15 +66,27 @@ if (
 }
 
 if (Test-Path -LiteralPath $Output) {
-    throw "ZIP Path already exists. Choose a new, empty output folder: $Output"
-}
 
-$OutputParent = Split-Path -Parent $Output
-if (!(Test-Path -LiteralPath $OutputParent -PathType Container)) {
-    New-Item -ItemType Directory -Path $OutputParent -Force | Out-Null
-}
+    # Reuse an existing output folder only when it is completely empty.
+    $ExistingItems = @(
+        Get-ChildItem -LiteralPath $Output -Force
+    )
 
-New-Item -ItemType Directory -Path $Output | Out-Null
+    if ($ExistingItems.Count -gt 0) {
+        throw "ZIP Path already exists and is not empty. Choose an empty output folder: $Output"
+    }
+
+    Write-Host "Existing output folder is empty. Using it..." -ForegroundColor Green
+}
+else {
+    $OutputParent = Split-Path -Parent $Output
+
+    if (!(Test-Path -LiteralPath $OutputParent -PathType Container)) {
+        New-Item -ItemType Directory -Path $OutputParent -Force | Out-Null
+    }
+
+    New-Item -ItemType Directory -Path $Output | Out-Null
+}
 
 Write-Host "`nPaths accepted." -ForegroundColor Green
 Write-Host "Source : $Source" -ForegroundColor Gray
